@@ -1,0 +1,298 @@
+
+<div class="bg-[#F4F4F4] rounded-2xl p-5">
+
+    {# CALENDAR HEADER #}
+    <div class="flex justify-between items-center">
+
+        <div>
+            <p class="text-sm text-[#565759]">
+                Planning mensuel
+            </p>
+
+            <h2 class="text-2xl font-bold text-[#2F3A4C]">
+                {{ monthName }} {{ year }}
+            </h2>
+
+            <p class="text-sm text-[#565759] mt-1">
+                {{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}
+            </p>
+        </div>
+
+        {# YEAR SELECTION #}
+        <form
+            method="GET"
+            action="{{ path('app_get_employees_planning', {id: dossier.id}) }}"
+        >
+            <input
+                type="hidden"
+                name="employee"
+                value="{{ selectedEmployee.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="month"
+                value="{{ monthNumber }}"
+            >
+
+            <select
+                name="year"
+                onchange="this.form.submit()"
+                class="bg-white border border-[#C4D7E6] rounded-lg px-3 py-2 text-[#2F3A4C] font-semibold focus:outline-none focus:ring-2 focus:ring-[#B3CCE0]"
+            >
+                {% for y in currentYear..(currentYear - 5) %}
+                    <option
+                        value="{{ y }}"
+                        {{ y == year ? 'selected' : '' }}
+                    >
+                        {{ y }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+    </div>
+
+    {# MONTH NAVIGATION #}
+    <div class="w-full overflow-x-auto pb-2 scrollbar-none mt-5">
+
+        <form
+            method="GET"
+            action="{{ path('app_get_employees_planning', {id: dossier.id}) }}"
+            class="flex items-center gap-2 min-w-max"
+        >
+            <input
+                type="hidden"
+                name="employee"
+                value="{{ selectedEmployee.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="year"
+                value="{{ year }}"
+            >
+
+            {% for number, name in months %}
+                <button
+                    type="submit"
+                    name="month"
+                    value="{{ number }}"
+                    class="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition duration-200
+                    {{ number == monthNumber
+                        ? 'bg-[#2F3A4C] text-white shadow-sm'
+                        : 'bg-[#C4D7E6] text-[#2F3A4C] hover:bg-[#B3CCE0]' }}"
+                >
+                    {{ name }}
+                </button>
+            {% endfor %}
+
+        </form>
+    </div>
+
+</div>
+
+
+{# CALENDAR GRID #}
+<div class="bg-white rounded-xl shadow-sm overflow-hidden mt-4">
+
+    {# DAYS OF WEEK #}
+    <div class="grid grid-cols-7 bg-[#E0EAF3]">
+        {% for dayName in daysOfWeek %}
+            <div class="text-center py-3 text-sm font-semibold text-[#2F3A4C]">
+                {{ dayName }}
+            </div>
+        {% endfor %}
+    </div>
+
+    {# CALENDAR DAYS #}
+    <div class="grid grid-cols-7">
+
+        {# EMPTY CELLS BEFORE FIRST DAY #}
+        {% for i in 1..(firstDay - 1) %}
+            <div class="min-h-32 bg-[#F4F4F4] border border-[#E0EAF3]"></div>
+        {% endfor %}
+
+        {% for day in 1..daysInMonth %}
+
+            {# DAY INFORMATION #}
+            {% set dayPlanning = employeePlanning[day] ?? [] %}
+            {% set existingPlan = dayPlanning|length > 0 ? dayPlanning|first : null %}
+            {% set hasPlanning = existingPlan is not null %}
+
+            {# DATE CONDITIONS #}
+            {% set isToday =
+                year == currentYear
+                and monthNumber == currentMonth
+                and day == "now"|date('j')
+            %}
+
+            {% set isPast =
+                date(year ~ '-' ~ '%02d'|format(monthNumber) ~ '-' ~ '%02d'|format(day))
+                < date("today")
+            %}
+
+            {# PLANNING STATUS #}
+            {% set isAbsent = false %}
+            {% set isJournee = false %}
+            {% set isNuit = false %}
+
+            {% for planning in dayPlanning %}
+
+                {% if planning.absence %}
+                    {% set isAbsent = true %}
+                {% endif %}
+
+                {% if planning.natureJournee == 'J' %}
+                    {% set isJournee = true %}
+                {% elseif planning.natureJournee == 'N' %}
+                    {% set isNuit = true %}
+                {% endif %}
+
+            {% endfor %}
+
+            {# CELL BACKGROUND #}
+            {% set cellColor = 'bg-white' %}
+
+            {% if isAbsent %}
+                {% set cellColor = 'bg-red-100' %}
+            {% elseif isNuit %}
+                {% set cellColor = 'bg-violet-100' %}
+            {% elseif isJournee %}
+                {% set cellColor = 'bg-blue-100' %}
+            {% elseif isToday %}
+                {% set cellColor = 'bg-amber-100' %}
+            {% endif %}
+
+            {# PLANNING RELATION #}
+            {% set planningCode = null %}
+            {% set planningType = null %}
+
+            {% if existingPlan and existingPlan.pPlanningDetId %}
+                {% set template = existingPlan.pPlanningDetId %}
+
+                {% if template.planningCabId %}
+                    {% set planningCode = template.planningCabId %}
+                    {% set planningType = planningCode.type %}
+                {% endif %}
+            {% endif %}
+
+            {# CALENDAR CELL #}
+            <div
+                {% if not isPast %}
+                role="button"
+                tabindex="0"
+                onclick="openPlanningModal(this)"
+                onkeydown="if(event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openPlanningModal(this);
+                    }"
+                {% endif %}
+                data-day="{{ day }}"
+                data-has-planning="{{ hasPlanning ? '1' : '0' }}"
+                {% if hasPlanning %}
+                    data-type="{{ planningType ?? '' }}"
+                    data-code-id="{{ planningCode ? planningCode.id : '' }}"
+                    data-p1="{{ existingPlan.p1Prevu ? existingPlan.p1Prevu|date('H:i') : '' }}"
+                    data-p2="{{ existingPlan.p2Prevu ? existingPlan.p2Prevu|date('H:i') : '' }}"
+                    data-p3="{{ existingPlan.p3Prevu ? existingPlan.p3Prevu|date('H:i') : '' }}"
+                    data-p4="{{ existingPlan.p4Prevu ? existingPlan.p4Prevu|date('H:i') : '' }}"
+                {% endif %}
+                class="
+                    min-h-32 border border-[#E0EAF3] p-2
+                    transition-colors duration-200
+                    {{ cellColor }}
+                    {{ isToday ? 'ring-2 ring-inset ring-amber-400' : '' }}
+                    {{ isPast ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:brightness-95' }}
+                "
+            >
+
+                {# DAY NUMBER #}
+                <div class="flex justify-end mb-2">
+                    <span class="text-sm font-bold text-[#2F3A4C]">
+                        {{ day }}
+                    </span>
+                </div>
+
+                {# DAILY PLANNING #}
+                <div class="space-y-2">
+
+                    {% for planning in dayPlanning %}
+
+                        <div class="rounded-md p-2 text-xs">
+
+                            {% if planning.pPlanningDetId
+                            and planning.pPlanningDetId.planningCabId %}
+
+                                <p class="font-bold text-[#2F3A4C]">
+                                    {{ planning.pPlanningDetId.planningCabId.code }}
+                                </p>
+
+                            {% endif %}
+
+                            <span class="font-medium text-[#2F3A4C]">
+                                {{ planning.natureJournee == 'J' ? 'Journée' : 'Nuit' }}
+                            </span>
+
+                            {% if planning.absence %}
+                                <p class="text-red-700 font-semibold">
+                                    Absence
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<script>
+    function openPlanningModal(cell) {
+        const form = document.getElementById("planningForm");
+
+        form.reset();
+
+        const day = cell.dataset.day;
+        const hasPlanning = cell.dataset.hasPlanning === "1";
+
+        document.getElementById("planningDay").value = day;
+
+        clearPlanningInfo();
+
+        if (hasPlanning) {
+            const type = cell.dataset.type;
+            const codeId = cell.dataset.codeId;
+
+            const typeSelect = document.getElementById("planningType");
+            const codeSelect = document.getElementById("codeSelect");
+
+            typeSelect.value = type;
+
+            filterPlanningCodes();
+
+            codeSelect.value = codeId;
+
+            displayPlanningInfo({
+                p1: cell.dataset.p1,
+                p2: cell.dataset.p2,
+                p3: cell.dataset.p3,
+                p4: cell.dataset.p4,
+            });
+
+            document.getElementById("modalTitle").textContent =
+                "Modifier le planning";
+        } else {
+            document.getElementById("modalTitle").textContent =
+                "Ajouter un planning";
+        }
+
+        document.getElementById("planningModal").classList.remove("hidden");
+    }
+</script>

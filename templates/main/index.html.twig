@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    <form id="dossierForm">
+        <select id="dossier" class="border p-2 rounded">
+            <option value="">-- Select a dossier --</option>
+
+            {% for dossier in dossiers %}
+                <option value="{{ dossier.id }}">
+                    {{ dossier.designation }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="bg-[#b3cce0] text-[#2f3a4c] px-4 py-2">Show employees</button>
+    </form>
+
+    <script>
+        document.getElementById("dossierForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const dossierId = document.getElementById("dossier").value;
+
+            if (dossierId) {
+                window.location.href =
+                    "{{ path('app_get_employees_planning', {id: 'DOSSIER_ID'}) }}".replace(
+                        "DOSSIER_ID",
+                        dossierId,
+                    );
+            }
+        });
+    </script>
+{% endblock %}

@@ -3,7 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\PemployeRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+
 
 #[ORM\Entity(repositoryClass: PemployeRepository::class)]
 #[ORM\Table(name: 'pemploye')]
@@ -12,6 +15,14 @@ class Pemploye
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'integer', nullable: false, unique: true)]
     private ?int $id = null;
+
+    #[ORM\OneToMany(mappedBy: 'employeId', targetEntity: Lcontract::class)]
+    private Collection $contracts;
+
+    public function __construct()
+    {
+        $this->contracts = new ArrayCollection();
+    }
 
     #[ORM\Column(name: 'code', type: 'string', length: 50, nullable: true)]
     private ?string $code = null;
@@ -150,6 +161,11 @@ class Pemploye
         $this->id = $value;
 
         return $this;
+    }
+
+    public function getContracts(): Collection
+    {
+        return $this->contracts;
     }
 
     public function getCode(): ?string

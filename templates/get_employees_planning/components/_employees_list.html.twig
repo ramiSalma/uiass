@@ -1,0 +1,112 @@
+{# SIDEBAR HEADER #}
+            <div class="bg-[#E0EAF3] p-4">
+
+                <div class="flex items-center justify-between">
+
+                    <h2 class="font-bold text-lg text-[#2F3A4C]">
+                        Employés
+                    </h2>
+
+                    {% set displayedEmployees = [] %}
+
+                    {% for contract in dossier.contracts %}
+                        {% if contract.employeId and contract.employeId.id not in displayedEmployees %}
+                            {% set displayedEmployees = displayedEmployees|merge([contract.employeId.id]) %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <span class="bg-white text-[#2F3A4C] text-xs font-bold px-3 py-1 rounded-full">
+                        {{ displayedEmployees|length }}
+                    </span>
+
+                </div>
+
+                <p class="text-sm text-[#565759] mt-1">
+                    Sélectionnez un employé
+                </p>
+
+            </div>
+
+
+            {# EMPLOYEE LIST #}
+            <div class="p-3 max-h-[700px] overflow-y-auto
+            [&::-webkit-scrollbar]:w-0
+            [&::-webkit-scrollbar-thumb]:bg-[#B3CCE0]
+            [&::-webkit-scrollbar-thumb]:rounded-full">
+
+                {% set displayedEmployees = [] %}
+
+                <div class="space-y-2">
+
+                    {% for contract in dossier.contracts %}
+
+                        {% if contract.employeId and contract.employeId.id not in displayedEmployees %}
+
+                            {% set employee = contract.employeId %}
+                            {% set displayedEmployees = displayedEmployees|merge([employee.id]) %}
+
+                            <a
+                                href="{{ path('app_get_employees_planning', {
+                                    id: dossier.id,
+                                    employee: employee.id,
+                                    month: monthNumber,
+                                    year: year
+                                }) }}"
+                                class="group flex items-center gap-3 p-3 rounded-xl transition duration-200
+                                {{ selectedEmployee and selectedEmployee.id == employee.id
+                                    ? 'bg-[#B3CCE0] text-[#2F3A4C] shadow-sm'
+                                    : 'hover:bg-[#F4F4F4] text-[#565759]' }}"
+                            >
+
+                                {# EMPLOYEE AVATAR #}
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm
+                                    {{ selectedEmployee and selectedEmployee.id == employee.id
+                                        ? 'bg-[#2F3A4C] text-white'
+                                        : 'bg-[#E0EAF3] text-[#2F3A4C]' }}">
+
+                                    {{ employee.prenom|first|upper }}{{ employee.nom|first|upper }}
+
+                                </div>
+
+
+                                {# EMPLOYEE NAME #}
+                                <div class="flex-1 min-w-0">
+
+                                    <p class="font-semibold text-sm truncate">
+                                        {{ employee.prenom }} {{ employee.nom }}
+                                    </p>
+
+                                    <p class="text-xs opacity-70">
+                                        Matricule : {{ employee.matricule ?? '-' }}
+                                    </p>
+
+                                </div>
+
+
+                                {% if selectedEmployee and selectedEmployee.id == employee.id %}
+                                    <i class="fa-solid fa-chevron-right text-sm"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-chevron-right text-xs opacity-0 group-hover:opacity-100 transition"></i>
+                                {% endif %}
+
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="text-center py-10">
+
+                            <i class="fa-solid fa-users text-3xl text-[#B3CCE0] mb-3"></i>
+
+                            <p class="text-sm text-[#565759]">
+                                Aucun employé trouvé.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>

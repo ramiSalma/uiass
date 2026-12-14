@@ -1,34 +1,91 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion{% endblock %}
 
-{% block body %}
-<form method="post">
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+{% block guest_content %}
+    <div class="min-h-screen flex items-center justify-center bg-[#f7f6f2] px-4 py-12 sm:px-6 lg:px-8">
+        <div class="w-full max-w-md bg-white p-8 sm:p-10 rounded-2xl shadow-lg border border-[#BCC5CC]/60">
+            
+            {# En-tête #}
+            <div class="mb-8 text-center">
+                {# <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#2F9D57]"></div> #}
+                <p class="mt-1.5 text-sm text-[#063154]/70">
+                    Veuillez vous connecter à votre compte
+                </p>
+            </div>
 
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+            {# Alerte d'erreur #}
+            {% if error %}
+                <div class="mb-6 rounded-lg bg-red-50 border-l-4 border-red-600 p-4 text-sm text-red-800" role="alert">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {# Notification si déjà connecté #}
+            {% if app.user %}
+                <div class="mb-6 rounded-lg bg-[#f7f6f2] border border-[#BCC5CC] p-4 text-sm text-[#063154] flex items-center justify-between">
+                    <span>Connecté en tant que <strong class="font-semibold">{{ app.user.userIdentifier }}</strong></span>
+                    <a href="{{ logout_path() }}" class="font-semibold text-[#025F67] hover:text-[#063154] underline transition-colors">
+                        Déconnexion
+                    </a>
+                </div>
+            {% endif %}
+
+            {# Formulaire de connexion #}
+            <form method="post" class="space-y-5">
+                <div>
+                    <label for="inputEmail" class="block text-sm font-semibold text-[#063154] mb-1.5">
+                        Adresse e-mail
+                    </label>
+                    <input 
+                        type="email" 
+                        value="{{ last_username }}" 
+                        name="email" 
+                        id="inputEmail" 
+                        class="w-full rounded-lg border border-[#BCC5CC] bg-[#f7f6f2]/40 px-4 py-2.5 text-[#063154] placeholder-[#BCC5CC] transition-colors focus:border-[#025F67] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#025F67]/25" 
+                        placeholder="vous@exemple.com"
+                        autocomplete="email" 
+                        required 
+                        autofocus
+                    >
+                </div>
+
+                <div>
+                    <label for="inputPassword" class="block text-sm font-semibold text-[#063154] mb-1.5">
+                        Mot de passe
+                    </label>
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="inputPassword" 
+                        class="w-full rounded-lg border border-[#BCC5CC] bg-[#f7f6f2]/40 px-4 py-2.5 text-[#063154] placeholder-[#BCC5CC] transition-colors focus:border-[#025F67] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#025F67]/25" 
+                        placeholder="••••••••"
+                        autocomplete="current-password" 
+                        required
+                    >
+                </div>
+
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <input 
+                            type="checkbox" 
+                            name="_remember_me" 
+                            class="h-4 w-4 rounded border-[#BCC5CC] text-[#025F67] accent-[#025F67] focus:ring-[#025F67]"
+                        >
+                        <span class="text-sm text-[#063154]/80">Se souvenir de moi</span>
+                    </label>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full rounded-lg bg-[#2F9D57] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#025F67] focus:outline-none focus:ring-2 focus:ring-[#025F67] focus:ring-offset-2 active:scale-[0.99] cursor-pointer"
+                >
+                    Se connecter
+                </button>
+            </form>
+
         </div>
-    {% endif %}
-
-    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-    <label for="inputEmail">Email</label>
-    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-    <label for="inputPassword">Password</label>
-    <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-    <div class="checkbox mb-3">
-        <label>
-            <input type="checkbox" name="_remember_me"> Remember me
-        </label>
     </div>
-
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
 {% endblock %}

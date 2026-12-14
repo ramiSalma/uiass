@@ -1,0 +1,478 @@
+
+<div
+    id="planningModal"
+    class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4"
+    onclick="closePlanningModal(event)"
+>
+    <div
+        class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 max-h-[60vh] overflow-y-auto"
+        onclick="event.stopPropagation()"
+    >
+
+        {# HEADER #}
+        <div class="flex justify-between items-center mb-6">
+
+            <div>
+                <h2 id="modalTitle" class="text-xl font-bold text-[#2F3A4C]">
+                    Ajouter un planning
+                </h2>
+
+                <p class="text-sm text-gray-500 mt-1">
+                    {{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}
+                </p>
+            </div>
+
+            <button
+                type="button"
+                onclick="closePlanningModal()"
+                class="text-2xl text-gray-500 hover:text-red-600"
+            >
+                &times;
+            </button>
+
+        </div>
+
+
+        {# FORM #}
+        <form
+            method="POST"
+            action="{{ path('planning_save') }}"
+            id="planningForm"
+            class="space-y-5"
+        >
+
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('save_planning') }}"
+            >
+
+            <input
+                type="hidden"
+                name="employee_id"
+                value="{{ selectedEmployee.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="dossier_id"
+                value="{{ dossier.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="day"
+                id="planningDay"
+            >
+
+            <input
+                type="hidden"
+                name="month"
+                value="{{ '%04d-%02d'|format(year, monthNumber) }}"
+            >
+
+
+            {# STEP 1 : PLANNING TYPE #}
+            <div>
+
+                <label
+                    for="planningType"
+                    class="block text-sm font-semibold text-[#2F3A4C] mb-2"
+                >
+                    1. Type de planning
+                </label>
+
+                <select
+                    name="type"
+                    id="planningType"
+                    required
+                    onchange="filterPlanningCodes()"
+                    class="w-full border border-[#C4D7E6] rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#B3CCE0]"
+                >
+
+                    <option value="">
+                        Sélectionner un type
+                    </option>
+
+                    <option value="J">
+                        Journée
+                    </option>
+
+                    <option value="N">
+                        Nuit
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            {# STEP 2 : PLANNING CODE #}
+            <div>
+
+                <label
+                    for="planningCode"
+                    class="block text-sm font-semibold text-[#2F3A4C] mb-2"
+                >
+                    2. Code planning
+                </label>
+
+                <select
+                    name="code_id"
+                    id="planningCode"
+                    required
+                    disabled
+                    onchange="loadSelectedPlanningInfo()"
+                    class="w-full border border-[#C4D7E6] rounded-lg p-3 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                >
+
+                    <option value="">
+                        Sélectionner un code
+                    </option>
+
+                    {% for code in planningCodes %}
+                        <option
+                            value="{{ code.id }}"
+                            data-type="{{ code.type }}"
+                        >
+                            {{ code.code }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <p class="text-xs text-gray-500 mt-1">
+                    Sélectionnez d'abord le type de planning.
+                </p>
+
+            </div>
+
+
+            {# PLANNING INFORMATION #}
+            <div
+                id="planningInfo"
+                class="hidden bg-[#F4F4F4] border border-[#E0EAF3] rounded-xl p-4"
+            >
+
+                <h3 class="font-semibold text-[#2F3A4C] mb-3">
+                    Informations du planning
+                </h3>
+
+                <div class="grid grid-cols-2 gap-3">
+
+                    {% for i in 1..4 %}
+
+                        <div>
+                            <label class="text-xs text-gray-500">
+                                P{{ i }}
+                            </label>
+
+                            <input
+                                type="text"
+                                id="p{{ i }}Info"
+                                readonly
+                                class="w-full border border-[#C4D7E6] rounded-lg p-2 bg-white text-[#2F3A4C]"
+                            >
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            {# APPLICATION PERIOD #}
+            <div>
+
+                <label class="block text-sm font-semibold text-[#2F3A4C] mb-3">
+                    Appliquer le planning
+                </label>
+
+                <div class="grid grid-cols-2 gap-3">
+
+                    <label class="border border-[#C4D7E6] rounded-xl p-4 cursor-pointer hover:bg-[#F4F4F4]">
+
+                        <input
+                            type="radio"
+                            name="application"
+                            value="day"
+                            checked
+                        >
+
+                        <span class="block font-semibold mt-2 text-[#2F3A4C]">
+                            Une journée
+                        </span>
+
+                        <span class="text-xs text-gray-500">
+                            Uniquement la date sélectionnée
+                        </span>
+
+                    </label>
+
+
+                    <label class="border border-[#C4D7E6] rounded-xl p-4 cursor-pointer hover:bg-[#F4F4F4]">
+
+                        <input
+                            type="radio"
+                            name="application"
+                            value="month"
+                        >
+
+                        <span class="block font-semibold mt-2 text-[#2F3A4C]">
+                            Tout le mois
+                        </span>
+
+                        <span class="text-xs text-gray-500">
+                            À partir d'aujourd'hui
+                        </span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            {# SELECTED DATE #}
+            <div class="bg-[#E0EAF3] rounded-lg p-3 text-sm text-[#2F3A4C]">
+
+                Date sélectionnée :
+                <strong id="selectedPlanningDay"></strong>
+                {{ monthName }} {{ year }}
+
+                <p class="mt-1 text-xs">
+                    Les dates antérieures à aujourd'hui ne seront jamais modifiées.
+                </p>
+
+            </div>
+
+
+            {# ACTIONS #}
+            <div class="flex justify-end gap-3 pt-3">
+
+                <button
+                    type="button"
+                    onclick="closePlanningModal()"
+                    class="px-5 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+                >
+                    Annuler
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-5 py-2 rounded-lg bg-[#2F3A4C] text-white hover:bg-[#43536B]"
+                >
+                    Enregistrer
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<script>
+
+// ========================================
+// ELEMENTS
+// ========================================
+
+const planningForm = document.getElementById('planningForm');
+const planningModal = document.getElementById('planningModal');
+
+const planningType = document.getElementById('planningType');
+const planningCode = document.getElementById('planningCode');
+
+const planningInfo = document.getElementById('planningInfo');
+
+
+// ========================================
+// FILTER CODES BY TYPE
+// ========================================
+
+function filterPlanningCodes() {
+
+    const selectedType = planningType.value;
+
+    // Reset code
+    planningCode.value = '';
+
+    // Disable if no type selected
+    planningCode.disabled = !selectedType;
+
+    Array.from(planningCode.options).forEach(option => {
+
+        if (!option.value) {
+            option.hidden = false;
+            return;
+        }
+
+        option.hidden = option.dataset.type !== selectedType;
+
+    });
+
+    clearPlanningInfo();
+}
+
+
+// ========================================
+// CLEAR PLANNING INFORMATION
+// ========================================
+
+function clearPlanningInfo() {
+
+    planningInfo.classList.add('hidden');
+
+    for (let i = 1; i <= 4; i++) {
+
+        document.getElementById(`p${i}Info`).value = '';
+
+    }
+
+}
+
+
+// ========================================
+// DISPLAY PLANNING INFORMATION
+// ========================================
+
+function displayPlanningInfo(data) {
+
+    planningInfo.classList.remove('hidden');
+
+    for (let i = 1; i <= 4; i++) {
+
+        document.getElementById(`p${i}Info`).value =
+            data[`p${i}`] || '';
+
+    }
+
+}
+
+
+// ========================================
+// LOAD SELECTED CODE INFORMATION
+// ========================================
+
+function loadSelectedPlanningInfo() {
+
+    clearPlanningInfo();
+
+    // Template hours for a newly selected code
+    // will be loaded here in the next step.
+
+}
+
+
+// ========================================
+// OPEN MODAL
+// ========================================
+
+function openPlanningModal(button) {
+
+    const day = Number(button.dataset.day);
+    const hasPlanning = button.dataset.hasPlanning === '1';
+
+    // Check selected date
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selectedDate = new Date(
+        {{ year }},
+        {{ monthNumber }} - 1,
+        day
+    );
+
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate < today) {
+
+        alert('Les plannings des dates précédentes sont en lecture seule.');
+        return;
+
+    }
+
+    // Reset form
+    planningForm.reset();
+
+    clearPlanningInfo();
+
+    // Set selected day
+    document.getElementById('planningDay').value = day;
+
+    document.getElementById('selectedPlanningDay').textContent = day;
+
+    // Update title
+    document.getElementById('modalTitle').textContent =
+        hasPlanning ? 'Modifier le planning' : 'Ajouter un planning';
+
+
+    // ====================================
+    // EXISTING PLANNING
+    // ====================================
+
+    if (hasPlanning) {
+
+        const type = button.dataset.type;
+        const codeId = button.dataset.codeId;
+
+        // Select existing type
+        planningType.value = type;
+
+        // Filter codes
+        filterPlanningCodes();
+
+        // Select existing code
+        planningCode.value = codeId;
+
+        // Display existing hours
+        displayPlanningInfo({
+
+            p1: button.dataset.p1,
+            p2: button.dataset.p2,
+            p3: button.dataset.p3,
+            p4: button.dataset.p4
+
+        });
+
+    }
+
+    // ====================================
+    // NEW PLANNING
+    // ====================================
+
+    else {
+
+        planningType.value = '';
+
+        planningCode.value = '';
+        planningCode.disabled = true;
+
+    }
+
+    // Show modal
+    planningModal.classList.remove('hidden');
+    planningModal.classList.add('flex');
+
+}
+
+
+// ========================================
+// CLOSE MODAL
+// ========================================
+
+function closePlanningModal(event) {
+
+    if (event && event.target !== planningModal) {
+        return;
+    }
+
+    planningModal.classList.add('hidden');
+    planningModal.classList.remove('flex');
+
+}
+
+</script>

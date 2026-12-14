@@ -1,0 +1,89 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ dossier.designation }} - Planning
+{% endblock %}
+
+{% block body %}
+
+    <div class="min-h-screen">
+
+        {# SUCCESS MESSAGES #}
+        {% for message in app.flashes('success') %}
+            <div class="bg-[#E0EAF3] border border-[#B3CCE0] text-[#2F3A4C] p-4 rounded-xl mb-5 flex items-center gap-3">
+                <i class="fa-solid fa-circle-check text-[#2F3A4C]"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+
+
+        {# PAGE HEADER #}
+        <div class="mb-6">
+
+            <div class="flex items-center gap-3 mb-2">
+
+                <div>
+                    <h1 class="text-2xl font-bold text-[#2F3A4C]">
+                        {{ dossier.designation }}
+                    </h1>
+                    <p class="text-sm text-[#565759] ">
+                        Consultez et gérez le planning mensuel des employés.
+                    </p>
+                </div>
+            </div>
+
+        
+
+        </div>
+
+
+        {# MAIN CONTENT #}
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+
+            {# EMPLOYEE SIDEBAR #}
+            <div class="bg-white rounded-2xl shadow-sm border border-[#E0EAF3] overflow-hidden">
+
+                {% include 'get_employees_planning/components/_employees_list.html.twig' %}
+
+            </div>
+
+
+            {# CALENDAR CONTENT #}
+            <div class="lg:col-span-3">
+
+                {% if selectedEmployee %}
+
+                    {% include 'get_employees_planning/components/_calendar.html.twig' %}
+
+                    {% include 'get_employees_planning/components/_planning_modal.html.twig' %}
+
+
+                {% else %}
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-[#E0EAF3] p-10 text-center">
+
+                        <div class="w-16 h-16 rounded-full bg-[#E0EAF3] text-[#2F3A4C] flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-days text-2xl"></i>
+                        </div>
+
+                        <h2 class="text-xl font-bold text-[#2F3A4C]">
+                            Aucun employé sélectionné
+                        </h2>
+
+                        <p class="text-[#565759] mt-2 text-sm">
+                            Choisissez un employé dans la liste pour consulter son planning mensuel.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}

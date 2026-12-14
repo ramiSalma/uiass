@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div class="my-5">
+        <form action="{{path('test')}}" method="get">
+            {% for number , month in months %}
+                <button 
+                    name ="month"
+                    value ={{ number }}
+                    class="bg-indigo-500 text-white px-2 py-1 rounded-lg">{{ month }}</button>
+            {% endfor %}
+        </form>
+    </div>
+    <div class="grid grid-cols-7">
+        {% for day in daysOfWeek %}
+            <div class="bg-indigo-500 text-white px-2 py-1">
+                {{ day }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="grid grid-cols-7">
+        {% for i in 1..(firstDay - 1) %}
+            <div class="text-center border border-gray-300" ></div>
+        {% endfor %}
+
+        {% for day in  1..daysInMonth %}
+            <div class="text-center p-5 border border-gray-300">
+                <div class="h-10 w-10 rounded-full bg-indigo-500 text-white p-2 text-center">
+                    {{ day }}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

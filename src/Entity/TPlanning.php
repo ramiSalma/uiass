@@ -14,8 +14,9 @@ class TPlanning
     #[ORM\Column(name: 'id', type: 'integer', nullable: false, unique: true)]
     private ?int $id = null;
 
-    #[ORM\Column(name: 'lcontract_id', type: 'integer', nullable: false)]
-    private ?int $lcontractId = null;
+    #[ORM\ManyToOne(targetEntity: Lcontract::class)]
+    #[ORM\JoinColumn(name: 'lcontract_id', referencedColumnName: 'id')]
+    private ?Lcontract $lcontract = null;
 
     #[ORM\Column(name: 'date_debut', type: 'date_immutable', nullable: false)]
     private ?\DateTimeImmutable $dateDebut = null;
@@ -50,17 +51,18 @@ class TPlanning
         return $this;
     }
 
-    public function getLcontractId(): ?int
+    public function getLcontract(): ?Lcontract
     {
-        return $this->lcontractId;
+        return $this->lcontract;
     }
 
-    public function setLcontractId(?int $value): self
+    public function setLcontract(?Lcontract $lcontract): self
     {
-        $this->lcontractId = $value;
+        $this->lcontract = $lcontract;
 
         return $this;
     }
+
 
     public function getDateDebut(): ?\DateTimeImmutable
     {

@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-final class RhController extends AbstractController
+final class MainController extends AbstractController
 {
-    #[Route('/rh_dashboard', name: 'rh_dashboard')]
+    #[Route('/', name: 'app_dashboard')]
     #[IsGranted('ROLE_RH')]
     public function index(
         PdossierRepository $pdossierRepository
@@ -19,7 +19,7 @@ final class RhController extends AbstractController
             ->select('DISTINCT d')
             ->getQuery()
             ->getResult();
-        return $this->render('rh/index.html.twig', [
+        return $this->render('main/index.html.twig', [
             'dossiers' => $dossiers,
         ]);
     }

@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\PdossierRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: PdossierRepository::class)]
 #[ORM\Table(name: 'pdossier')]
@@ -12,6 +14,14 @@ class Pdossier
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'integer', nullable: false, unique: true)]
     private ?int $id = null;
+
+    #[ORM\OneToMany(mappedBy: 'dossierId', targetEntity: Lcontract::class)]
+    private Collection $contracts;
+
+    public function __construct()
+    {
+        $this->contracts = new ArrayCollection();
+    }
 
     #[ORM\Column(name: 'designation', type: 'string', length: 150, nullable: false)]
     private ?string $designation = null;
@@ -80,6 +90,11 @@ class Pdossier
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getContracts(): Collection
+    {
+        return $this->contracts;
     }
 
     public function setId(?int $value): self

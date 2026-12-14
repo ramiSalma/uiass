@@ -13,7 +13,7 @@ class Lcontract
     #[ORM\Column(name: 'id', type: 'integer', nullable: false, unique: true)]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Pemploye::class)]
+    #[ORM\ManyToOne(targetEntity: Pemploye::class, inversedBy: 'contracts')]
     #[ORM\JoinColumn(
         name: 'employe_id',
         referencedColumnName: 'id',
@@ -21,7 +21,7 @@ class Lcontract
     )]
     private ?Pemploye $employeId = null;
 
-    #[ORM\ManyToOne(targetEntity: Pdossier::class)]
+    #[ORM\ManyToOne(targetEntity: Pdossier::class, inversedBy: 'contracts')]
     #[ORM\JoinColumn(
         name: 'dossier_id',
         referencedColumnName: 'id',
